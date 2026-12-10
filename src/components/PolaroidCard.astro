@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  caption?: string;
+  stamp?: string;
+  tilt?: string;
+  tape?: boolean;
+  aspect?: 'portrait' | 'landscape' | 'square';
+  class?: string;
+}
+
+const {
+  image,
+  alt,
+  caption = '',
+  stamp = '',
+  tilt = 'rotate-[-1.5deg] hover:rotate-0',
+  tape = true,
+  aspect = 'portrait',
+  class: className = '',
+} = Astro.props;
+
+const aspectClasses = {
+  portrait: 'aspect-[4/5]',
+  landscape: 'aspect-[4/3]',
+  square: 'aspect-square',
+}[aspect];
+---
+
+<figure
+  class:list={[
+    'polaroid-frame relative select-none transition-transform duration-500',
+    tape && 'masking-tape',
+    tilt,
+    className,
+  ]}
+>
+  <div class:list={['relative overflow-hidden bg-[#ececec]', aspectClasses]}>
+    <Image
+      src={image}
+      alt={alt}
+      widths={[480, 760, 1080]}
+      sizes="(max-width: 768px) 92vw, 420px"
+      class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04] hover:scale-[1.03]"
+      loading="lazy"
+    />
+  </div>
+
+  {(caption || stamp) && (
+    <figcaption class="mt-3 flex items-baseline justify-between gap-3 px-1">
+      {caption && (
+        <span class="font-hand text-xl leading-tight text-ink/85">
+          {caption}
+        </span>
+      )}
+      {stamp && (
+        <span class="shrink-0 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+          {stamp}
+        </span>
+      )}
+    </figcaption>
+  )}
+</figure>

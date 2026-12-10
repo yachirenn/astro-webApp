@@ -1,0 +1,278 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import {
+  calculateReadingTime,
+  formatArchivalDate,
+  type JournalEntry,
+} from '../utils/journal';
+
+interface Props {
+  entry: JournalEntry;
+  variant?: 'editorial' | 'polaroid' | 'torn' | 'wrapped' | 'lead';
+  index?: number;
+}
+
+const { entry, variant = entry.data.cardStyle, index = 0 } = Astro.props;
+const readingTime = calculateReadingTime(entry.body);
+const formattedDate = formatArchivalDate(entry.data.pubDate);
+const postUrl = `/blog/${entry.id}/`;
+
+const tiltClass =
+  index % 2 === 0
+    ? 'rotate-[-1deg] hover:rotate-0'
+    : 'rotate-[1.1deg] hover:rotate-0';
+---
+
+{variant === 'lead' && (
+  <article
+    class="journal-card group relative grid overflow-hidden border border-ink/12 bg-paper-white shadow-[0_24px_50px_-24px_rgba(24,23,21,0.22)] lg:grid-cols-12"
+    data-category={entry.data.category}
+    data-search={`${entry.data.title} ${entry.data.description} ${entry.data.category} ${entry.data.tags.join(' ')}`.toLowerCase()}
+  >
+    <a
+      href={postUrl}
+      class="relative block aspect-[16/11] overflow-hidden bg-[#ececec] lg:col-span-7 lg:aspect-auto lg:min-h-[420px]"
+    >
+      <Image
+        src={entry.data.coverImage}
+        alt={entry.data.coverAlt}
+        widths={[640, 960, 1280]}
+        sizes="(max-width: 1024px) 100vw, 58vw"
+        class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        loading="eager"
+      />
+      <span class="absolute top-4 left-4 bg-paper-white/92 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-ink uppercase backdrop-blur-sm">
+        Lead Essay &bull; {entry.data.archiveCode}
+      </span>
+    </a>
+
+    <div class="flex flex-col justify-between p-7 sm:p-10 lg:col-span-5">
+      <div>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] tracking-[0.16em] text-ink-faint uppercase">
+          <span class="text-dusty-rose-deep">{entry.data.category}</span>
+          <span>&bull;</span>
+          <span>{formattedDate}</span>
+        </div>
+
+        <h2 class="mt-4 font-display text-3xl leading-[1.08] font-medium tracking-[-0.02em] text-ink sm:text-4xl">
+          <a href={postUrl} class="after:absolute after:inset-0">
+            {entry.data.title}
+          </a>
+        </h2>
+
+        <p class="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base">
+          {entry.data.description}
+        </p>
+
+        {entry.data.handwrittenNote && (
+          <p class="mt-5 border-l border-dusty-rose/60 pl-3 font-hand text-xl text-sepia">
+            &ldquo;{entry.data.handwrittenNote}&rdquo;
+          </p>
+        )}
+      </div>
+
+      <div class="mt-8 flex items-center justify-between border-t border-ink/10 pt-5 text-xs">
+        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
+          <Icon name="clock" size={13} />
+          {readingTime} min read
+        </span>
+        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.16em] text-ink uppercase transition-transform duration-300 group-hover:translate-x-1">
+          Open Entry
+          <Icon name="arrow-right" size={14} />
+        </span>
+      </div>
+    </div>
+  </article>
+)}
+
+{variant === 'polaroid' && (
+  <article
+    class:list={[
+      'journal-card polaroid-frame masking-tape group relative flex flex-col justify-between transition-all duration-500',
+      tiltClass,
+    ]}
+    data-category={entry.data.category}
+    data-search={`${entry.data.title} ${entry.data.description} ${entry.data.category} ${entry.data.tags.join(' ')}`.toLowerCase()}
+  >
+    <div>
+      <a href={postUrl} class="relative block aspect-[4/5] overflow-hidden bg-[#ececec]">
+        <Image
+          src={entry.data.coverImage}
+          alt={entry.data.coverAlt}
+          widths={[480, 760]}
+          sizes="(max-width: 768px) 92vw, 380px"
+          class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          loading="lazy"
+        />
+        <span class="absolute bottom-3 left-3 bg-night/75 px-2.5 py-1 font-mono text-[10px] tracking-[0.18em] text-paper-white uppercase backdrop-blur-xs">
+          {entry.data.category}
+        </span>
+      </a>
+
+      <div class="mt-4 px-1">
+        <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-ink-faint uppercase">
+          <span>{formattedDate}</span>
+          <span>{readingTime} min</span>
+        </div>
+        <h3 class="mt-2 font-display text-2xl leading-[1.15] font-medium text-ink">
+          <a href={postUrl} class="after:absolute after:inset-0">
+            {entry.data.title}
+          </a>
+        </h3>
+        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
+          {entry.data.description}
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-4 flex items-center justify-between border-t border-ink/10 px-1 pt-3">
+      <span class="font-hand text-lg text-dusty-rose-deep">
+        {entry.data.handwrittenNote || entry.data.archiveCode}
+      </span>
+      <Icon
+        name="arrow-up-right"
+        size={15}
+        class="text-ink-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+      />
+    </div>
+  </article>
+)}
+
+{variant === 'torn' && (
+  <article
+    class="journal-card torn-card-edge group relative flex flex-col justify-between bg-paper-white p-6 shadow-[0_18px_38px_-20px_rgba(24,23,21,0.22)] transition-transform duration-500 hover:-translate-y-1 sm:p-7"
+    data-category={entry.data.category}
+    data-search={`${entry.data.title} ${entry.data.description} ${entry.data.category} ${entry.data.tags.join(' ')}`.toLowerCase()}
+  >
+    <div>
+      <div class="mb-4 flex items-center justify-between border-b border-ink/10 pb-3 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+        <span class="text-dusty-rose-deep">{entry.data.category}</span>
+        <span>{entry.data.archiveCode}</span>
+      </div>
+
+      <a href={postUrl} class="relative block aspect-[16/10] overflow-hidden bg-[#ececec]">
+        <Image
+          src={entry.data.coverImage}
+          alt={entry.data.coverAlt}
+          widths={[480, 760]}
+          sizes="(max-width: 768px) 92vw, 420px"
+          class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          loading="lazy"
+        />
+      </a>
+
+      <h3 class="mt-5 font-display text-2xl leading-[1.14] font-medium text-ink sm:text-[1.7rem]">
+        <a href={postUrl} class="after:absolute after:inset-0">
+          {entry.data.title}
+        </a>
+      </h3>
+      <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">
+        {entry.data.description}
+      </p>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between border-t border-dashed border-ink/15 pt-3.5 font-mono text-[11px] text-ink-faint">
+      <span>{formattedDate}</span>
+      <span class="inline-flex items-center gap-1 text-ink">
+        {readingTime} min read
+        <Icon name="arrow-right" size={13} />
+      </span>
+    </div>
+  </article>
+)}
+
+{variant === 'wrapped' && (
+  <article
+    class="journal-card group relative border border-ink/12 bg-paper-soft/55 p-3 shadow-[0_14px_30px_-18px_rgba(24,23,21,0.2)] transition-all duration-500 hover:-translate-y-1 hover:bg-paper-white"
+    data-category={entry.data.category}
+    data-search={`${entry.data.title} ${entry.data.description} ${entry.data.category} ${entry.data.tags.join(' ')}`.toLowerCase()}
+  >
+    <div class="relative border border-ink/10 bg-paper-white p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+        <span class="bg-paper-soft px-2 py-0.5 text-ink-muted">{entry.data.category}</span>
+        <span>{formattedDate}</span>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-12 sm:items-center">
+        <a
+          href={postUrl}
+          class="relative block aspect-[4/3] overflow-hidden bg-[#ececec] sm:col-span-5"
+        >
+          <Image
+            src={entry.data.coverImage}
+            alt={entry.data.coverAlt}
+            widths={[360, 640]}
+            sizes="(max-width: 768px) 90vw, 240px"
+            class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            loading="lazy"
+          />
+        </a>
+        <div class="sm:col-span-7">
+          <h3 class="font-display text-2xl leading-[1.12] font-medium text-ink">
+            <a href={postUrl} class="after:absolute after:inset-0">
+              {entry.data.title}
+            </a>
+          </h3>
+          <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">
+            {entry.data.description}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between border-t border-ink/8 pt-3 text-xs">
+        <span class="font-hand text-lg text-sepia">
+          {entry.data.handwrittenNote || 'Kept in the margin'}
+        </span>
+        <span class="inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
+          <Icon name="clock" size={12} />
+          {readingTime} min
+        </span>
+      </div>
+    </div>
+  </article>
+)}
+
+{variant === 'editorial' && (
+  <article
+    class="journal-card group relative flex flex-col justify-between border-t border-ink/18 pt-5 transition-colors"
+    data-category={entry.data.category}
+    data-search={`${entry.data.title} ${entry.data.description} ${entry.data.category} ${entry.data.tags.join(' ')}`.toLowerCase()}
+  >
+    <div>
+      <div class="mb-3 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+        <span class="text-dusty-rose-deep">{entry.data.category}</span>
+        <span>{formattedDate} &bull; {readingTime} min</span>
+      </div>
+
+      <a href={postUrl} class="relative block aspect-[16/10] overflow-hidden bg-[#ececec]">
+        <Image
+          src={entry.data.coverImage}
+          alt={entry.data.coverAlt}
+          widths={[480, 800]}
+          sizes="(max-width: 768px) 92vw, 440px"
+          class="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          loading="lazy"
+        />
+      </a>
+
+      <h3 class="mt-5 font-display text-2xl leading-[1.12] font-medium text-ink sm:text-[1.75rem]">
+        <a href={postUrl} class="after:absolute after:inset-0">
+          {entry.data.title}
+        </a>
+      </h3>
+
+      <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">
+        {entry.data.description}
+      </p>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between pt-2 font-mono text-[11px] tracking-[0.14em] text-ink-muted uppercase">
+      <span>{entry.data.archiveCode}</span>
+      <span class="inline-flex items-center gap-1.5 text-ink transition-transform duration-300 group-hover:translate-x-1">
+        Read
+        <Icon name="arrow-right" size={13} />
+      </span>
+    </div>
+  </article>
+)}

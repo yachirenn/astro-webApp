@@ -1,0 +1,37 @@
+---
+interface Props {
+  label?: string;
+  tilt?: string;
+  variant?: 'cream' | 'rose';
+  tape?: boolean;
+  class?: string;
+}
+
+const {
+  label = 'Margin Note',
+  tilt = 'rotate-[1.5deg]',
+  variant = 'cream',
+  tape = true,
+  class: className = '',
+} = Astro.props;
+---
+
+<aside
+  class:list={[
+    'relative p-5 md:p-6',
+    variant === 'rose' ? 'sticky-note-rose' : 'sticky-note',
+    tape && 'masking-tape',
+    tilt,
+    className,
+  ]}
+>
+  <div class="mb-2 flex items-center justify-between border-b border-ink/10 pb-1.5">
+    <span class="font-mono text-[10px] tracking-[0.2em] text-ink-muted uppercase">
+      {label}
+    </span>
+    <span class="h-1.5 w-1.5 rounded-full bg-dusty-rose-deep/60" aria-hidden="true"></span>
+  </div>
+  <div class="font-hand text-[1.35rem] leading-[1.35] text-ink/90">
+    <slot />
+  </div>
+</aside>

@@ -1,0 +1,35 @@
+---
+---
+
+<div
+  id="reading-progress-wrap"
+  class="pointer-events-none fixed inset-x-0 top-16 z-40 h-[2px] bg-ink/8"
+  aria-hidden="true"
+>
+  <div
+    id="reading-progress-bar"
+    class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-dusty-rose-deep via-dusty-rose to-sepia transition-transform duration-75"
+  ></div>
+</div>
+
+<script>
+  function initReadingProgress() {
+    const bar = document.getElementById('reading-progress-bar');
+    const article = document.getElementById('journal-article-body');
+    if (!bar || !article) return;
+
+    const update = () => {
+      const rect = article.getBoundingClientRect();
+      const total = article.offsetHeight - window.innerHeight * 0.55;
+      const scrolled = -rect.top + window.innerHeight * 0.25;
+      const progress = total > 0 ? Math.min(1, Math.max(0, scrolled / total)) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  }
+
+  document.addEventListener('astro:page-load', initReadingProgress);
+</script>

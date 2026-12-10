@@ -1,0 +1,300 @@
+---
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import StickyNote from '../components/StickyNote.astro';
+import JournalCard from '../components/JournalCard.astro';
+import {
+  calculateReadingTime,
+  formatLongDate,
+  type JournalEntry,
+} from '../utils/journal';
+
+interface Props {
+  entry: JournalEntry;
+  headings: MarkdownHeading[];
+  prevEntry: JournalEntry | null;
+  nextEntry: JournalEntry | null;
+  relatedEntries: JournalEntry[];
+}
+
+const { entry, headings, prevEntry, nextEntry, relatedEntries } = Astro.props;
+const readingTime = calculateReadingTime(entry.body);
+const formattedDate = formatLongDate(entry.data.pubDate);
+const tocHeadings = headings.filter((h) => h.depth <= 3);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  headerVariant="paper"
+  type="article"
+>
+  <ReadingProgress />
+
+  <article class="bg-paper pt-28 pb-20 sm:pt-36 sm:pb-28">
+    <!-- 1. EDITORIAL HEADER -->
+    <header class="mx-auto max-w-5xl px-5 sm:px-8 lg:px-12">
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-ink/12 pb-5">
+        <a
+          href="/blog/"
+          class="group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase transition-colors hover:text-ink"
+        >
+          <Icon
+            name="arrow-left"
+            size={14}
+            class="transition-transform duration-300 group-hover:-translate-x-1"
+          />
+          <span>Back to Journal</span>
+        </a>
+
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+          <a
+            href={`/blog/?category=${encodeURIComponent(entry.data.category)}`}
+            class="bg-paper-soft px-2.5 py-1 text-dusty-rose-deep transition-colors hover:bg-ink hover:text-paper-white"
+          >
+            {entry.data.category}
+          </a>
+          <span>&bull;</span>
+          <span>{entry.data.archiveCode}</span>
+        </div>
+      </div>
+
+      <h1
+        data-hero-reveal
+        class="font-display text-4xl leading-[1.03] font-medium tracking-tight text-ink sm:text-6xl lg:text-[4.25rem]"
+      >
+        {entry.data.title}
+      </h1>
+
+      {entry.data.subtitle && (
+        <p
+          data-hero-reveal
+          class="mt-5 max-w-3xl font-display text-2xl leading-[1.32] italic text-ink-muted sm:text-[1.75rem]"
+        >
+          {entry.data.subtitle}
+        </p>
+      )}
+
+      <div
+        data-hero-reveal
+        class="mt-8 flex flex-wrap items-center justify-between gap-6 border-y border-ink/12 py-4"
+      >
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-paper-white font-display text-lg italic text-ink">
+            {entry.data.author.name.charAt(0)}
+          </div>
+          <div>
+            <p class="text-sm font-medium text-ink">{entry.data.author.name}</p>
+            <p class="font-mono text-[10px] tracking-[0.16em] text-ink-faint uppercase">
+              {entry.data.author.role}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 font-mono text-[11px] tracking-[0.16em] text-ink-muted uppercase">
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="calendar" size={13} />
+            <time datetime={entry.data.pubDate.toISOString()}>
+              {formattedDate}
+            </time>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="clock" size={13} />
+            {readingTime} min read
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. COVER PHOTOGRAPH IN PAPER MATTE -->
+    <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8 lg:px-12">
+      <figure class="border border-ink/10 bg-paper-white p-3 shadow-[0_24px_60px_-28px_rgba(24,23,21,0.28)] sm:p-5">
+        <div data-clip-reveal class="relative flex justify-center overflow-hidden bg-[#ececec]">
+          <Image
+            src={entry.data.coverImage}
+            alt={entry.data.coverAlt}
+            widths={[760, 1200, 1600]}
+            sizes="(max-width: 1024px) 94vw, 1120px"
+            class="h-auto max-h-[82vh] w-auto max-w-full object-contain"
+            loading="eager"
+          />
+        </div>
+        {(entry.data.coverCaption || entry.data.handwrittenNote) && (
+          <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-3 px-1">
+            <span class="font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+              {entry.data.coverCaption}
+            </span>
+            {entry.data.handwrittenNote && (
+              <span class="font-hand text-xl text-dusty-rose-deep">
+                {entry.data.handwrittenNote}
+              </span>
+            )}
+          </figcaption>
+        )}
+      </figure>
+    </div>
+
+    <!-- 3. ARTICLE BODY + STICKY MARGINALIA & TOC -->
+    <div class="mx-auto mt-14 max-w-6xl px-5 sm:px-8 lg:mt-20 lg:px-12">
+      <div class="grid items-start gap-12 lg:grid-cols-12">
+        <!-- Sticky TOC & Margin Note -->
+        <aside class="space-y-8 lg:sticky lg:top-24 lg:col-span-4">
+          {tocHeadings.length > 0 && (
+            <nav
+              aria-label="Table of contents"
+              class="border border-ink/12 bg-paper-white p-6"
+            >
+              <p class="font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+                In This Letter
+              </p>
+              <ol class="mt-4 space-y-2.5 border-l border-ink/12 pl-4">
+                {tocHeadings.map((heading) => (
+                  <li class:list={[heading.depth === 3 && 'pl-3']}>
+                    <a
+                      href={`#${heading.slug}`}
+                      class="block text-sm leading-snug text-ink-muted transition-colors hover:text-ink"
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
+          {entry.data.handwrittenNote && (
+            <StickyNote label="Kept in the Margin" variant="cream" tilt="rotate-[-1.4deg]">
+              <p>&ldquo;{entry.data.handwrittenNote}&rdquo;</p>
+            </StickyNote>
+          )}
+
+          <div class="border-t border-ink/12 pt-5">
+            <p class="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+              Filed Under Motifs
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {entry.data.tags.map((tag) => (
+                <a
+                  href={`/tags/${tag}/`}
+                  class="border border-ink/15 bg-paper-white px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-ink-muted uppercase transition-colors hover:border-ink hover:bg-ink hover:text-paper-white"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <!-- Prose Reading Column -->
+        <div
+          id="journal-article-body"
+          class="border border-ink/10 bg-paper-white p-7 shadow-[0_20px_50px_-28px_rgba(24,23,21,0.2)] sm:p-12 lg:col-span-8"
+        >
+          <div class="prose-editorial mx-auto max-w-[66ch]">
+            <slot />
+          </div>
+
+          <div class="mx-auto mt-12 flex max-w-[66ch] items-center justify-between border-t border-ink/12 pt-6">
+            <span class="font-hand text-2xl text-sepia">
+              End of {entry.data.archiveCode}
+            </span>
+            <span class="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+              Filed {formattedDate}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. PREVIOUS & NEXT PAGE TURNS -->
+    {(prevEntry || nextEntry) && (
+      <nav
+        aria-label="Adjacent journal entries"
+        class="mx-auto mt-16 max-w-6xl px-5 sm:px-8 lg:px-12"
+      >
+        <div class="grid gap-6 border-y border-ink/14 py-8 sm:grid-cols-2">
+          <div>
+            {prevEntry ? (
+              <a
+                href={`/blog/${prevEntry.id}/`}
+                class="group block border border-ink/10 bg-paper-white p-6 transition-all hover:border-ink/35"
+              >
+                <span class="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+                  <Icon
+                    name="arrow-left"
+                    size={13}
+                    class="transition-transform group-hover:-translate-x-1"
+                  />
+                  Previous Entry
+                </span>
+                <p class="mt-2 font-display text-2xl font-medium text-ink group-hover:italic">
+                  {prevEntry.data.title}
+                </p>
+              </a>
+            ) : (
+              <div class="border border-dashed border-ink/12 p-6 font-hand text-xl text-ink-faint">
+                You are at the earliest preserved page.
+              </div>
+            )}
+          </div>
+
+          <div class="sm:text-right">
+            {nextEntry ? (
+              <a
+                href={`/blog/${nextEntry.id}/`}
+                class="group block border border-ink/10 bg-paper-white p-6 transition-all hover:border-ink/35"
+              >
+                <span class="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+                  Next Entry
+                  <Icon
+                    name="arrow-right"
+                    size={13}
+                    class="transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+                <p class="mt-2 font-display text-2xl font-medium text-ink group-hover:italic">
+                  {nextEntry.data.title}
+                </p>
+              </a>
+            ) : (
+              <div class="border border-dashed border-ink/12 p-6 font-hand text-xl text-ink-faint">
+                You have reached the newest entry.
+              </div>
+            )}
+          </div>
+        </div>
+      </nav>
+    )}
+
+    <!-- 5. RELATED ENTRIES -->
+    {relatedEntries.length > 0 && (
+      <section class="mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:px-12">
+        <div class="mb-10 flex items-end justify-between border-b border-ink/12 pb-5">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.24em] text-ink-faint uppercase">
+              Keep Turning Pages
+            </p>
+            <h2 class="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl">
+              Related <span class="italic">Memories</span>
+            </h2>
+          </div>
+          <a
+            href="/blog/"
+            class="font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase hover:text-ink"
+          >
+            Full Index &rarr;
+          </a>
+        </div>
+
+        <div class="grid gap-10 md:grid-cols-3">
+          {relatedEntries.map((rel, idx) => (
+            <JournalCard entry={rel} variant="editorial" index={idx} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
