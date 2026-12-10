@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import { getSortedJournalEntries } from '../../utils/journal';
+
+export async function getStaticPaths() {
+  const entries = await getSortedJournalEntries();
+  const uniqueTags = Array.from(
+    new Set(entries.flatMap((entry) => entry.data.tags))
+  );
+
+  return uniqueTags.map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      entries: entries.filter((entry) => entry.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, entries } = Astro.props;
+---
+
+<BaseLayout
+  title={`Motif: #${tag}`}
+  description={`Listening notes on About You filed under #${tag}.`}
+  headerVariant="paper"
+>
+  <section class="bg-paper pt-32 pb-24 sm:pt-36">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-12">
+      <div class="mb-12 border-b border-ink/12 pb-8">
+        <a
+          href="/tags/"
+          class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase hover:text-ink"
+        >
+          <Icon name="arrow-left" size={14} />
+          <span>All Motifs</span>
+        </a>
+        <h1 class="mt-4 font-display text-5xl font-medium tracking-[-0.02em] text-ink sm:text-6xl">
+          Motif: <span class="italic text-dusty-rose-deep">#{tag}</span>
+        </h1>
+        <p class="mt-2 font-mono text-xs tracking-[0.16em] text-ink-faint uppercase">
+          {entries.length} preserved {entries.length === 1 ? 'entry' : 'entries'}
+        </p>
+      </div>
+
+      <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+        {entries.map((entry, idx) => (
+          <JournalCard entry={entry} variant={entry.data.cardStyle} index={idx} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

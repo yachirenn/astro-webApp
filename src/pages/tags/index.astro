@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getSortedJournalEntries } from '../../utils/journal';
+
+const entries = await getSortedJournalEntries();
+const tagCounts = new Map<string, number>();
+
+for (const entry of entries) {
+  for (const tag of entry.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) =>
+  a[0].localeCompare(b[0])
+);
+---
+
+<BaseLayout
+  title="Motifs — Inside About You"
+  description="The recurring details inside About You by The 1975: the train, the morning, the hall reverb, and the second voice."
+  headerVariant="paper"
+>
+  <section class="bg-paper pt-32 pb-24 sm:pt-36">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8 lg:px-12">
+      <div class="border-b border-ink/12 pb-10" data-hero-reveal>
+        <p class="font-mono text-[10px] tracking-[0.26em] text-dusty-rose-deep uppercase">
+          Index IV &mdash; Recurring Motifs
+        </p>
+        <h1 class="mt-3 font-display text-5xl font-medium tracking-tight text-ink sm:text-6xl">
+          Catalog of <span class="italic">Motifs</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+          Every detail that keeps returning inside track 10 &mdash; the train,
+          the morning, Ellis&rsquo;s reverb, Holt&rsquo;s answer, and the nine
+          years since &ldquo;Robbers.&rdquo;
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 sm:grid-cols-2 md:grid-cols-3" data-stagger-group>
+        {sortedTags.map(([tag, count]) => (
+          <a
+            data-stagger-item
+            href={`/tags/${tag}/`}
+            class="group flex items-center justify-between border border-ink/12 bg-paper-white p-5 transition-all hover:-translate-y-0.5 hover:border-ink"
+          >
+            <div>
+              <span class="font-display text-2xl font-medium text-ink group-hover:italic">
+                #{tag}
+              </span>
+              <p class="mt-1 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+                {count} {count === 1 ? 'Entry' : 'Entries'}
+              </p>
+            </div>
+            <Icon
+              name="arrow-up-right"
+              size={16}
+              class="text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

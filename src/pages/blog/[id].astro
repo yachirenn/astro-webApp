@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import JournalPostLayout from '../../layouts/JournalPostLayout.astro';
+import {
+  getRelatedEntries,
+  getSortedJournalEntries,
+} from '../../utils/journal';
+
+export async function getStaticPaths() {
+  const entries = await getSortedJournalEntries();
+  return entries.map((entry, idx) => {
+    const nextEntry = idx > 0 ? entries[idx - 1] : null;
+    const prevEntry = idx < entries.length - 1 ? entries[idx + 1] : null;
+    const relatedEntries = getRelatedEntries(entry, entries, 3);
+
+    return {
+      params: { id: entry.id },
+      props: { entry, prevEntry, nextEntry, relatedEntries },
+    };
+  });
+}
+
+const { entry, prevEntry, nextEntry, relatedEntries } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<JournalPostLayout
+  entry={entry}
+  headings={headings}
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+  relatedEntries={relatedEntries}
+>
+  <Content />
+</JournalPostLayout>

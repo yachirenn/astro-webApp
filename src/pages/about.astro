@@ -1,12 +1,259 @@
-<a href="/">Home</a>
-<a href="/about/">About</a>
-<a href="/blog/">Blog</a>
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PolaroidCard from '../components/PolaroidCard.astro';
+import StickyNote from '../components/StickyNote.astro';
 
-<body>
-  <h1>About Me</h1>
-  <h2>... and my new Astro site!</h2>
+import aboutLettersDesk from '../assets/images/about-letters-desk.jpg';
+import aboutCollageLights from '../assets/images/about-collage-lights.jpg';
+import postCassetteShadow from '../assets/images/post-cassette-shadow.jpg';
 
-  <p>I am working through Astro's introductory tutorial. This is the second page on my website, and it's the first one I built myself!</p>
+const memoryTimeline = [
+  {
+    code: 'FRAGMENT 01',
+    season: '2013 — Robbers',
+    title: 'The song this one continues',
+    note: 'On the self-titled debut, “Robbers” stays inside a relationship while it is still dangerous. Healy has called “About You” a musical continuation: the same weather, heard after the getaway car is gone.',
+    hand: 'Still in the frame. Then not.',
+  },
+  {
+    code: 'FRAGMENT 02',
+    season: 'Real World Studios, Wiltshire',
+    title: 'From With or Without You to the hall',
+    note: 'Healy says the sketch essentially sounded like U2 until Warren Ellis arranged it into something weird and shoegaze — major key, but with terror. The band then pushed it toward Phil Spector’s hall, so you feel the room instead of the rhythm.',
+    hand: 'Ellis bends it. Antonoff holds the room.',
+  },
+  {
+    code: 'FRAGMENT 03',
+    season: '14 October 2022',
+    title: 'Track 10, five minutes twenty-six',
+    note: 'Being Funny in a Foreign Language arrives on Dirty Hit: eleven songs, about forty-three minutes, the band’s shortest record. “About You” was written to close it. It does not. A cut called “This Feeling” left the album without a resolve.',
+    hand: 'The question stays open on purpose.',
+  },
+  {
+    code: 'FRAGMENT 04',
+    season: 'New York, then December',
+    title: 'A closer written in thirty hours',
+    note: 'Healy went to Jack Antonoff, finished “When We Are Together” in about thirty hours, and let that song end the record. “About You” became track 10. In December 2022 it went out as a single, with Carly Holt — Adam Hann’s wife — singing the side that is already forgetting.',
+    hand: 'Independent notes. Not the band’s account.',
+  },
+];
+---
 
-  <p>This site will update as I complete more of the tutorial, so keep checking back and see how my journey is going!</p>
-</body>
+<BaseLayout
+  title="About — How Track 10 Was Made"
+  description="The making of About You by The 1975: Robbers, Warren Ellis, Carly Holt, and why the song does not close Being Funny in a Foreign Language."
+  headerVariant="paper"
+>
+  <!-- 1. EDITORIAL MASTHEAD -->
+  <section class="border-b border-ink/10 bg-paper pt-32 pb-16 sm:pt-36 sm:pb-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <div class="grid items-end gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8" data-hero-reveal>
+          <p class="font-mono text-[10px] tracking-[0.26em] text-dusty-rose-deep uppercase">
+            Folio II &mdash; Making of Track 10
+          </p>
+          <h1 class="mt-4 font-display text-5xl leading-[0.98] font-medium tracking-tight text-ink sm:text-7xl">
+            Notes Kept Beside <span class="italic text-dusty-rose-deep">Track 10</span>
+          </h1>
+        </div>
+        <div class="lg:col-span-4 lg:text-right" data-hero-reveal>
+          <p class="font-hand text-2xl text-sepia">
+            Written beside the hall reverb
+          </p>
+          <p class="mt-1 font-mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
+            The 1975 &bull; BFIAFL, 2022
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. RULED PAPER LETTER + SCRAPBOOK COLLAGE -->
+  <section class="bg-paper py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <div class="grid items-start gap-14 lg:grid-cols-12 lg:gap-12">
+        <!-- Letter Sheet -->
+        <article
+          data-reveal
+          class="ruled-paper relative border border-ink/12 p-7 pl-16 shadow-[0_24px_60px_-28px_rgba(24,23,21,0.22)] sm:p-12 sm:pl-20 lg:col-span-7"
+        >
+          <div class="mb-8 flex items-center justify-between border-b border-ink/10 pb-4">
+            <span class="font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+              Entry 00 / Listening Letter
+            </span>
+            <span class="font-hand text-xl text-dusty-rose-deep">
+              Page I of I
+            </span>
+          </div>
+
+          <p class="font-display text-3xl italic text-ink">Dear You,</p>
+
+          <div class="prose-editorial mt-6">
+            <p>
+              This room is about one recording. &ldquo;About You,&rdquo; written
+              by Matty Healy and George Daniel, produced with Jack Antonoff, and
+              released with The 1975&rsquo;s fifth album, <em>Being Funny in a
+              Foreign Language</em>, on 14 October 2022.
+            </p>
+
+            <p>
+              Healy has described it as a musical continuation of
+              &ldquo;Robbers,&rdquo; the 2013 single. The earlier song watches
+              two people while the damage is still mutual. This one looks back
+              and cannot trust its own details. Before Warren Ellis arranged the
+              strings, Healy says it essentially sounded like U2&rsquo;s
+              &ldquo;With or Without You.&rdquo; Ellis made it strange and
+              shoegaze: still a major key, but with what Healy called a kind of
+              terror, the performance mushing together until the romance turns
+              violent. The band also pushed the track toward Phil Spector&rsquo;s
+              hall &mdash; reverb so large you stop feeling the rhythm and start
+              feeling the room.
+            </p>
+
+            <blockquote>
+              &ldquo;Do you think I have forgotten about you?&rdquo;
+            </blockquote>
+
+            <p>
+              Carly Holt, married to guitarist Adam Hann, sings the answer. The
+              lead voice is afraid of being forgotten. The second voice is
+              already losing the very trait that made the heart surrender, and
+              still expects to miss this person on a train and in the morning.
+              The album was recorded mainly at Real World Studios in Wiltshire.
+              &ldquo;About You&rdquo; was meant to end it. Healy has said a song
+              called &ldquo;This Feeling&rdquo; was pulled, the record no longer
+              resolved, and he wrote, recorded, and mixed &ldquo;When We Are
+              Together&rdquo; in New York in about thirty hours. Track 10 kept
+              the question. Track 11 was allowed to close the door.
+            </p>
+
+            <p>
+              These pages are listening notes, not a biography and not a
+              statement from the band. Take the song at 5:26. If a sentence here
+              sends you back to the reverb, the room has done what it was built
+              to do.
+            </p>
+          </div>
+
+          <div class="mt-10 flex flex-col justify-between gap-4 border-t border-ink/12 pt-6 sm:flex-row sm:items-end">
+            <div>
+              <p class="font-hand text-3xl text-ink">
+                Always in the quiet hours,
+              </p>
+              <p class="mt-1 font-mono text-[11px] tracking-[0.2em] text-ink-muted uppercase">
+                M. Vance &mdash; Keeper of Archive No. 75
+              </p>
+            </div>
+            <a
+              href="/blog/"
+              class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-dusty-rose-deep uppercase hover:text-ink"
+            >
+              <span>Read the Entries</span>
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+        </article>
+
+        <!-- Scrapbook Photograph Collage -->
+        <div class="space-y-10 lg:col-span-5">
+          <div data-reveal data-reveal-delay="0.1">
+            <PolaroidCard
+              image={aboutLettersDesk}
+              alt="Album cover of Being Funny in a Foreign Language: Matty Healy with his arms out on a graffiti-covered car at the beach, photographed by Samuel Bradley"
+              caption="Being Funny in a Foreign Language"
+              stamp="BRADLEY / 2022"
+              tilt="rotate-[1.6deg] hover:rotate-0"
+              aspect="square"
+            />
+          </div>
+
+          <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" data-reveal data-reveal-delay="0.2">
+            <PolaroidCard
+              image={aboutCollageLights}
+              alt="Black-and-white portrait of Matty Healy with many arms, posted by The 1975 with About You on 25 October 2022"
+              caption="About You"
+              stamp="25 OCT 2022"
+              tilt="rotate-[-2.4deg] hover:rotate-0"
+              aspect="portrait"
+            />
+
+            <div class="flex flex-col justify-between gap-6">
+              <StickyNote label="Remembering" variant="rose" tilt="rotate-[2deg]">
+                <p>
+                  Listening notes on &ldquo;About You,&rdquo; from <em>Being
+                  Funny in a Foreign Language</em>. Independent journal &mdash;
+                  not affiliated with The 1975, Dirty Hit, or Polydor.
+                </p>
+              </StickyNote>
+
+              <PolaroidCard
+                image={postCassetteShadow}
+                alt="The 1975 together, in the photograph posted one year after Being Funny in a Foreign Language"
+                caption="One year on"
+                stamp="14 OCT 2023"
+                tilt="rotate-[1.4deg] hover:rotate-0"
+                aspect="square"
+              />
+            </div>
+          </div>
+
+          <p class="px-1 font-mono text-[10px] leading-relaxed tracking-[0.12em] text-ink-faint uppercase">
+            Cover photograph by Samuel Bradley, 2022. Beside it, photographs
+            posted by The 1975: the About You portrait on 25 October 2022, and
+            the band one year later, 14 October 2023.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COLLECTION OF MEMORIES / TIMELINE -->
+  <section class="border-t border-ink/10 bg-paper-soft/60 py-24 sm:py-28">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8 lg:px-12">
+      <div class="mb-14 max-w-2xl" data-reveal>
+        <p class="font-mono text-[10px] tracking-[0.26em] text-ink-faint uppercase">
+          Chronology of the Song
+        </p>
+        <h2 class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink sm:text-5xl">
+          Four Facts the Song <span class="italic">Stands On</span>
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base">
+          From the 2013 single it continues, through Ellis&rsquo;s arrangement,
+          to the night it stopped being the album&rsquo;s last track.
+        </p>
+      </div>
+
+      <div class="relative space-y-10 border-l border-ink/18 pl-7 sm:pl-10" data-stagger-group>
+        {memoryTimeline.map((item) => (
+          <div
+            data-stagger-item
+            class="relative border border-ink/10 bg-paper-white p-6 shadow-[0_14px_32px_-20px_rgba(24,23,21,0.2)] sm:p-8"
+          >
+            <span
+              class="absolute top-8 -left-8.75 h-3 w-3 rounded-full border-2 border-paper bg-dusty-rose-deep sm:-left-11.75"
+              aria-hidden="true"
+            ></span>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+              <span class="text-dusty-rose-deep">{item.code}</span>
+              <span>{item.season}</span>
+            </div>
+
+            <h3 class="mt-3 font-display text-2xl font-medium text-ink sm:text-3xl">
+              {item.title}
+            </h3>
+
+            <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+              {item.note}
+            </p>
+
+            <p class="mt-4 font-hand text-xl text-sepia">
+              &mdash; {item.hand}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,359 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import StickyNote from '../../components/StickyNote.astro';
+import {
+  getSortedJournalEntries,
+  JOURNAL_CATEGORIES,
+} from '../../utils/journal';
+
+const allEntries = await getSortedJournalEntries();
+const leadEntry = allEntries[0];
+const gridEntries = allEntries.slice(1);
+const cardPattern: Array<'polaroid' | 'torn' | 'wrapped' | 'editorial'> = [
+  'polaroid',
+  'torn',
+  'wrapped',
+  'editorial',
+  'polaroid',
+  'torn',
+];
+---
+
+<BaseLayout
+  title="Journal — Notes on About You"
+  description="Essays on About You by The 1975: the Robbers continuation, Warren Ellis's arrangement, Carly Holt's vocal, and why track 10 does not close the album."
+  headerVariant="paper"
+>
+  <!-- 1. MAGAZINE MASTHEAD -->
+  <section class="border-b border-ink/12 bg-paper pt-32 pb-14 sm:pt-36 sm:pb-16">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <div class="grid items-end gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8" data-hero-reveal>
+          <div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.26em] text-dusty-rose-deep uppercase">
+            <span>Issue 01</span>
+            <span>&bull;</span>
+            <span>Being Funny in a Foreign Language</span>
+          </div>
+          <h1 class="mt-3 font-display text-5xl leading-[0.96] font-medium tracking-[-0.025em] text-ink sm:text-7xl">
+            Notes on <span class="italic">About You</span>
+          </h1>
+          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            Seven close readings of track 10: the train, the morning, Holt&rsquo;s
+            answer, Ellis&rsquo;s shoegaze, and the night the song stopped being
+            the closer.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 lg:text-right" data-hero-reveal>
+          <p class="font-hand text-2xl text-sepia">
+            {allEntries.length} notes on a 5:26 song
+          </p>
+          <a
+            href="/tags/"
+            class="mt-2 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.18em] text-ink-muted uppercase hover:text-ink"
+          >
+            <Icon name="tag" size={13} />
+            <span>Browse All Motifs</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STICKY FILTER & SEARCH BAR -->
+  <section class="sticky top-16 z-30 border-b border-ink/12 bg-paper/92 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+      <div
+        role="tablist"
+        aria-label="Filter journal entries by category"
+        class="flex flex-wrap items-center gap-2"
+      >
+        {JOURNAL_CATEGORIES.map((category) => (
+          <button
+            type="button"
+            role="tab"
+            data-filter-category={category}
+            aria-selected={category === 'All' ? 'true' : 'false'}
+            class:list={[
+              'filter-pill cursor-pointer border px-3.5 py-1.5 font-mono text-[10px] tracking-[0.18em] uppercase transition-all',
+              category === 'All'
+                ? 'border-ink bg-ink text-paper-white'
+                : 'border-ink/15 bg-paper-white text-ink-muted hover:border-ink/50 hover:text-ink',
+            ]}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label for="journal-search" class="sr-only">
+          Search journal entries
+        </label>
+        <div class="relative w-full sm:w-72">
+          <Icon
+            name="search"
+            size={14}
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-faint"
+          />
+          <input
+            id="journal-search"
+            type="search"
+            placeholder="Search Robbers, Holt, reverb..."
+            class="w-full border border-ink/18 bg-paper-white py-2 pr-3.5 pl-9 font-sans text-xs text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none"
+          />
+        </div>
+        <span
+          id="journal-count"
+          class="hidden shrink-0 font-mono text-[10px] tracking-[0.16em] text-ink-faint uppercase sm:inline"
+        >
+          {allEntries.length} entries
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ASYMMETRIC MAGAZINE + SCRAPBOOK ARCHIVE -->
+  <section class="bg-paper py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+      <!-- Lead Story (shown at full spread when unfiltered) -->
+      {leadEntry && (
+        <div id="lead-spread-wrapper" class="mb-16" data-reveal>
+          <JournalCard entry={leadEntry} variant="lead" index={0} />
+        </div>
+      )}
+
+      <!-- Scrapbook Grid -->
+      <div
+        id="journal-archive-grid"
+        class="grid items-start gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-14"
+      >
+        {gridEntries.map((entry, idx) => {
+          const variant = cardPattern[idx % cardPattern.length];
+          const colSpan =
+            idx % 3 === 0
+              ? 'lg:col-span-5'
+              : idx % 3 === 1
+                ? 'lg:col-span-7'
+                : 'lg:col-span-6';
+          const offsetClass = idx % 2 === 1 ? 'md:mt-8 lg:mt-10' : '';
+
+          return (
+            <div
+              class:list={['archive-item', colSpan, offsetClass]}
+              data-index={idx}
+              data-reveal
+            >
+              <JournalCard entry={entry} variant={variant} index={idx + 1} />
+            </div>
+          );
+        })}
+
+        <!-- Curator Ephemera Note inside the asymmetric flow -->
+        <div
+          id="archive-ephemera-note"
+          class="md:col-span-2 lg:col-span-6 lg:self-center"
+          data-float
+        >
+          <StickyNote
+            label="Curator's Marginalia"
+            variant="rose"
+            tilt="rotate-[-1.2deg]"
+            class="mx-auto max-w-md"
+          >
+            <p>
+              &ldquo;About You was written to end the record. The record grew
+              one more song so this question could stay unanswered.&rdquo;
+            </p>
+          </StickyNote>
+        </div>
+      </div>
+
+      <!-- Empty Search / Filter State -->
+      <div
+        id="journal-empty-state"
+        class="hidden border border-dashed border-ink/20 bg-paper-white px-6 py-16 text-center"
+      >
+        <p class="font-display text-3xl italic text-ink">
+          No notes matched that search.
+        </p>
+        <p class="mt-2 text-sm text-ink-muted">
+          Try clearing your search or returning to the full index of entries.
+        </p>
+        <button
+          id="reset-archive-filters"
+          type="button"
+          class="mt-6 cursor-pointer border border-ink bg-ink px-5 py-2.5 font-mono text-[11px] tracking-[0.18em] text-paper-white uppercase transition-colors hover:bg-dusty-rose-deep"
+        >
+          Reset Archive Filters
+        </button>
+      </div>
+
+      <!-- Load More Pagination -->
+      <div id="load-more-wrap" class="mt-16 flex flex-col items-center gap-3 border-t border-ink/10 pt-10">
+        <button
+          id="load-more-btn"
+          type="button"
+          class="group inline-flex cursor-pointer items-center gap-3 border border-ink/25 bg-paper-white px-7 py-3.5 font-mono text-xs tracking-[0.2em] text-ink uppercase transition-all hover:border-ink hover:bg-ink hover:text-paper-white"
+        >
+          <span>Load Earlier Entries</span>
+          <Icon
+            name="chevron-down"
+            size={15}
+            class="transition-transform duration-300 group-hover:translate-y-0.5"
+          />
+        </button>
+        <p id="pagination-status" class="font-hand text-xl text-ink-muted"></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initBlogArchive() {
+    const pills = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-category]')
+    );
+    const searchInput = document.getElementById(
+      'journal-search'
+    ) as HTMLInputElement | null;
+    const countEl = document.getElementById('journal-count');
+    const leadWrapper = document.getElementById('lead-spread-wrapper');
+    const archiveItems = Array.from(
+      document.querySelectorAll<HTMLElement>('.archive-item')
+    );
+    const ephemeraNote = document.getElementById('archive-ephemera-note');
+    const emptyState = document.getElementById('journal-empty-state');
+    const resetBtn = document.getElementById('reset-archive-filters');
+    const loadMoreWrap = document.getElementById('load-more-wrap');
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    const paginationStatus = document.getElementById('pagination-status');
+
+    if (pills.length === 0 || !searchInput) return;
+
+    const INITIAL_PAGE_SIZE = 4;
+    let visibleLimit = INITIAL_PAGE_SIZE;
+    let activeCategory = 'All';
+
+    // Read ?category= from URL if present
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get('category');
+    if (
+      initialCategory &&
+      pills.some((p) => p.dataset.filterCategory === initialCategory)
+    ) {
+      activeCategory = initialCategory;
+    }
+
+    const updatePillStyles = () => {
+      pills.forEach((pill) => {
+        const isActive = pill.dataset.filterCategory === activeCategory;
+        pill.setAttribute('aria-selected', String(isActive));
+        pill.classList.toggle('border-ink', isActive);
+        pill.classList.toggle('bg-ink', isActive);
+        pill.classList.toggle('text-paper-white', isActive);
+        pill.classList.toggle('border-ink/15', !isActive);
+        pill.classList.toggle('bg-paper-white', !isActive);
+        pill.classList.toggle('text-ink-muted', !isActive);
+      });
+    };
+
+    const applyFilter = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      const isDefaultView = activeCategory === 'All' && query === '';
+
+      const leadCard = leadWrapper?.querySelector<HTMLElement>('.journal-card');
+      let leadMatches = false;
+      if (leadWrapper && leadCard) {
+        const cat = leadCard.dataset.category ?? '';
+        const text = leadCard.dataset.search ?? '';
+        leadMatches =
+          (activeCategory === 'All' || cat === activeCategory) &&
+          (query === '' || text.includes(query));
+        leadWrapper.classList.toggle('hidden', !leadMatches);
+      }
+
+      const matchingGridItems: HTMLElement[] = [];
+      archiveItems.forEach((item) => {
+        const card = item.querySelector<HTMLElement>('.journal-card');
+        if (!card) return;
+        const cat = card.dataset.category ?? '';
+        const text = card.dataset.search ?? '';
+        const matches =
+          (activeCategory === 'All' || cat === activeCategory) &&
+          (query === '' || text.includes(query));
+
+        if (matches) {
+          matchingGridItems.push(item);
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+
+      let shownGridCount = 0;
+      matchingGridItems.forEach((item, idx) => {
+        const withinLimit = !isDefaultView || idx < visibleLimit;
+        item.classList.toggle('hidden', !withinLimit);
+        if (withinLimit) shownGridCount++;
+      });
+
+      if (ephemeraNote) {
+        ephemeraNote.classList.toggle(
+          'hidden',
+          matchingGridItems.length === 0
+        );
+      }
+
+      const totalMatched = (leadMatches ? 1 : 0) + matchingGridItems.length;
+      const totalShown = (leadMatches ? 1 : 0) + shownGridCount;
+
+      if (countEl) {
+        countEl.textContent = `${totalMatched} ${totalMatched === 1 ? 'entry' : 'entries'}`;
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', totalMatched > 0);
+      }
+
+      if (loadMoreWrap && loadMoreBtn && paginationStatus) {
+        const hasMore = isDefaultView && visibleLimit < matchingGridItems.length;
+        loadMoreWrap.classList.toggle('hidden', totalMatched === 0 || !isDefaultView);
+        loadMoreBtn.classList.toggle('hidden', !hasMore);
+        paginationStatus.textContent = hasMore
+          ? `Viewing ${totalShown} of ${totalMatched} entries`
+          : `All ${totalMatched} entries opened`;
+      }
+    };
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.dataset.filterCategory ?? 'All';
+        visibleLimit = INITIAL_PAGE_SIZE;
+        updatePillStyles();
+        applyFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilter);
+
+    loadMoreBtn?.addEventListener('click', () => {
+      visibleLimit += 4;
+      applyFilter();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeCategory = 'All';
+      searchInput.value = '';
+      visibleLimit = INITIAL_PAGE_SIZE;
+      updatePillStyles();
+      applyFilter();
+    });
+
+    updatePillStyles();
+    applyFilter();
+  }
+
+  document.addEventListener('astro:page-load', initBlogArchive);
+</script>
