@@ -1,0 +1,94 @@
+---
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  BookOpen,
+  Calendar,
+  ChevronDown,
+  Clock,
+  Compass,
+  Feather,
+  Film,
+  Hash,
+  Heart,
+  Mail,
+  Menu,
+  Rss,
+  Search,
+  Sparkles,
+  Tag,
+  X,
+} from 'lucide';
+
+const ICONS = {
+  'arrow-left': ArrowLeft,
+  'arrow-right': ArrowRight,
+  'arrow-up-right': ArrowUpRight,
+  bookmark: Bookmark,
+  'book-open': BookOpen,
+  calendar: Calendar,
+  'chevron-down': ChevronDown,
+  clock: Clock,
+  compass: Compass,
+  feather: Feather,
+  film: Film,
+  hash: Hash,
+  heart: Heart,
+  mail: Mail,
+  menu: Menu,
+  rss: Rss,
+  search: Search,
+  sparkles: Sparkles,
+  tag: Tag,
+  x: X,
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  class?: string;
+}
+
+const {
+  name,
+  size = 16,
+  strokeWidth = 1.6,
+  class: className = '',
+} = Astro.props;
+
+const nodes = ICONS[name];
+
+function renderAttrs(attrs: Record<string, string | number | undefined>) {
+  return attrs;
+}
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  aria-hidden="true"
+>
+  {nodes.map(([tag, attrs]) => {
+    const props = renderAttrs(attrs);
+    if (tag === 'path') return <path {...props} />;
+    if (tag === 'circle') return <circle {...props} />;
+    if (tag === 'rect') return <rect {...props} />;
+    if (tag === 'line') return <line {...props} />;
+    if (tag === 'polyline') return <polyline {...props} />;
+    if (tag === 'polygon') return <polygon {...props} />;
+    return null;
+  })}
+</svg>

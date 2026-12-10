@@ -1,0 +1,96 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  headerVariant?: 'transparent' | 'paper';
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = 'Listening notes on About You by The 1975, track 10 of Being Funny in a Foreign Language (2022).',
+  image = '/favicon.svg',
+  headerVariant = 'paper',
+  type = 'website',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://about-you-archive.example.com');
+const fullTitle = title.includes('About You') ? title : `${title} — About You`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, canonicalURL)} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="About You — Track 10 Listening Notes"
+      href="/rss.xml"
+    />
+
+    <!-- Editorial Typography: Cormorant Garamond, Instrument Serif, Plus Jakarta Sans, Caveat, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+  <body class="min-h-screen bg-paper text-ink selection:bg-dusty-rose/35">
+    <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-70 focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:tracking-widest focus:text-paper-white focus:uppercase"
+    >
+      Skip to content
+    </a>
+
+    <Header variant={headerVariant} />
+
+    <main id="main-content" class="relative">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      import {
+        initEditorialAnimations,
+        cleanupEditorialAnimations,
+      } from '../scripts/animations';
+
+      document.addEventListener('astro:before-swap', cleanupEditorialAnimations);
+      document.addEventListener('astro:page-load', initEditorialAnimations);
+    </script>
+  </body>
+</html>

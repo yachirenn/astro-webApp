@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  variant?: 'transparent' | 'paper';
+}
+
+const { variant = 'paper' } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/', label: 'Home', code: '01' },
+  { href: '/about/', label: 'About', code: '02' },
+  { href: '/blog/', label: 'Journal', code: '03' },
+  { href: '/tags/', label: 'Motifs', code: '04' },
+];
+
+const isTransparent = variant === 'transparent';
+---
+
+<header
+  id="site-header"
+  data-variant={variant}
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 transition-all duration-500',
+    isTransparent
+      ? 'border-b border-paper-white/10 bg-night/35 text-paper-white backdrop-blur-md'
+      : 'border-b border-ink/10 bg-paper/88 text-ink backdrop-blur-md',
+  ]}
+>
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
+    <a
+      href="/"
+      class="group flex items-baseline gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose"
+    >
+      <span class="font-display text-2xl font-medium tracking-[-0.02em] italic transition-opacity group-hover:opacity-75">
+        About You
+      </span>
+      <span
+        class:list={[
+          'hidden font-mono text-[10px] tracking-[0.22em] uppercase sm:inline',
+          isTransparent ? 'text-paper-white/60' : 'text-ink-faint',
+        ]}
+      >
+        / Archive No. 75
+      </span>
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden items-center gap-8 md:flex">
+      {navLinks.map((link) => {
+        const isActive =
+          link.href === '/'
+            ? currentPath === '/'
+            : currentPath.startsWith(link.href);
+
+        return (
+          <a
+            href={link.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'group relative inline-flex items-baseline gap-1.5 py-1 text-xs font-medium tracking-[0.18em] uppercase transition-colors',
+              isActive
+                ? isTransparent
+                  ? 'text-dusty-rose'
+                  : 'text-ink'
+                : isTransparent
+                  ? 'text-paper-white/75 hover:text-paper-white'
+                  : 'text-ink-muted hover:text-ink',
+            ]}
+          >
+            <span class="font-mono text-[9px] opacity-50">{link.code}</span>
+            <span>{link.label}</span>
+            <span
+              class:list={[
+                'absolute inset-x-0 -bottom-0.5 h-px origin-left transition-transform duration-300',
+                isTransparent ? 'bg-dusty-rose' : 'bg-ink',
+                isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+              ]}
+              aria-hidden="true"
+            />
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/blog/"
+        aria-label="Search the journal archive"
+        class:list={[
+          'hidden items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors sm:inline-flex',
+          isTransparent
+            ? 'border-paper-white/25 text-paper-white/85 hover:border-paper-white/60 hover:bg-paper-white/10'
+            : 'border-ink/15 text-ink-muted hover:border-ink/40 hover:text-ink',
+        ]}
+      >
+        <Icon name="search" size={13} />
+        <span>Search</span>
+      </a>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class:list={[
+          'inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors md:hidden',
+          isTransparent
+            ? 'border-paper-white/25 text-paper-white hover:bg-paper-white/10'
+            : 'border-ink/15 text-ink hover:bg-paper-soft',
+        ]}
+      >
+        <Icon name="menu" size={18} class="menu-icon-open" />
+        <Icon name="x" size={18} class="menu-icon-close hidden" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Archival Drawer -->
+  <div
+    id="mobile-nav-drawer"
+    class="hidden border-t border-ink/10 bg-paper px-6 py-8 text-ink shadow-xl md:hidden"
+  >
+    <p class="mb-4 font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+      Directory — Index of Track 10
+    </p>
+    <ul class="space-y-4">
+      {navLinks.map((link) => {
+        const isActive =
+          link.href === '/'
+            ? currentPath === '/'
+            : currentPath.startsWith(link.href);
+        return (
+          <li>
+            <a
+              href={link.href}
+              class:list={[
+                'flex items-baseline justify-between border-b border-ink/10 pb-3 font-display text-3xl transition-colors',
+                isActive ? 'text-dusty-rose-deep italic' : 'text-ink hover:text-ink-muted',
+              ]}
+            >
+              <span>{link.label}</span>
+              <span class="font-mono text-xs text-ink-faint">{link.code}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-6 font-hand text-xl text-ink-muted">
+      "Do you think I have forgotten about you?"
+    </p>
+  </div>
+</header>
+
+<script>
+  function initHeaderMenu() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (!toggle || !drawer) return;
+
+    const openIcon = toggle.querySelector('.menu-icon-open');
+    const closeIcon = toggle.querySelector('.menu-icon-close');
+
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+      drawer.classList.toggle('hidden', isOpen);
+      openIcon?.classList.toggle('hidden', !isOpen);
+      closeIcon?.classList.toggle('hidden', isOpen);
+    });
+
+    const header = document.getElementById('site-header');
+    if (header?.dataset.variant === 'transparent') {
+      const onScroll = () => {
+        if (window.scrollY > 80) {
+          header.classList.add('bg-night/90', 'border-paper-white/15');
+          header.classList.remove('bg-night/35');
+        } else {
+          header.classList.remove('bg-night/90', 'border-paper-white/15');
+          header.classList.add('bg-night/35');
+        }
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHeaderMenu);
+</script>

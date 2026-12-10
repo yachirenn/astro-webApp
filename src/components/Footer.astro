@@ -1,0 +1,118 @@
+---
+import Icon from './Icon.astro';
+---
+
+<footer class="border-t border-ink/12 bg-paper-soft/75 text-ink">
+  <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12">
+    <div class="grid gap-12 md:grid-cols-12 md:gap-8">
+      <div class="md:col-span-5">
+        <p class="font-mono text-[10px] tracking-[0.24em] text-ink-faint uppercase">
+          Colophon &amp; Field Notes
+        </p>
+        <h2 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] italic sm:text-4xl">
+          About You
+        </h2>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
+          An independent listening journal for &ldquo;About You&rdquo; by The
+          1975 &mdash; track 10 of <em>Being Funny in a Foreign Language</em>
+          (2022). The train, the morning, Holt&rsquo;s second voice, and the
+          reverb that would not resolve.
+        </p>
+        <p class="mt-4 font-hand text-xl text-dusty-rose-deep">
+          Kept beside the record, not inside the official sleeve.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+        <div>
+          <h3 class="font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+            Archive
+          </h3>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a href="/" class="text-ink-muted transition-colors hover:text-ink">
+                Cover
+              </a>
+            </li>
+            <li>
+              <a href="/about/" class="text-ink-muted transition-colors hover:text-ink">
+                How the Song Was Made
+              </a>
+            </li>
+            <li>
+              <a href="/blog/" class="text-ink-muted transition-colors hover:text-ink">
+                Listening Notes
+              </a>
+            </li>
+            <li>
+              <a href="/tags/" class="text-ink-muted transition-colors hover:text-ink">
+                Recurring Motifs
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+            Collections
+          </h3>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a href="/blog/?category=Letters" class="text-ink-muted transition-colors hover:text-ink">
+                Letters
+              </a>
+            </li>
+            <li>
+              <a href="/blog/?category=Memories" class="text-ink-muted transition-colors hover:text-ink">
+                Memories
+              </a>
+            </li>
+            <li>
+              <a href="/blog/?category=Time+%26+Distance" class="text-ink-muted transition-colors hover:text-ink">
+                Time &amp; Distance
+              </a>
+            </li>
+            <li>
+              <a href="/blog/?category=Midnight+Notes" class="text-ink-muted transition-colors hover:text-ink">
+                Midnight Notes
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1">
+          <h3 class="font-mono text-[10px] tracking-[0.22em] text-ink-faint uppercase">
+            Dispatch
+          </h3>
+          <ul class="mt-4 space-y-2.5 text-sm">
+            <li>
+              <a
+                href="/rss.xml"
+                class="inline-flex items-center gap-2 text-ink-muted transition-colors hover:text-ink"
+              >
+                <Icon name="rss" size={14} />
+                <span>RSS Feed</span>
+              </a>
+            </li>
+            <li class="pt-1 font-mono text-[11px] leading-relaxed text-ink-faint">
+              Track 10 &bull; 5:26
+              <br />
+              Dirty Hit &amp; 14 Oct 2022
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col items-start justify-between gap-4 border-t border-ink/10 pt-7 text-xs text-ink-faint sm:flex-row sm:items-center">
+      <p>
+        Listening notes on &ldquo;About You&rdquo; by The 1975, from
+        <em>Being Funny in a Foreign Language</em>. Independent work &mdash;
+        not affiliated with the band, Dirty Hit, or Polydor.
+      </p>
+      <p class="font-mono text-[10px] tracking-[0.18em] uppercase">
+        &copy; {new Date().getFullYear()} Archive No. 75
+      </p>
+    </div>
+  </div>
+</footer>
