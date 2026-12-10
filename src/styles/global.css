@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F4EFE6;
+  --color-paper-soft: #EAE3D5;
+  --color-paper-white: #FAF7F2;
+  --color-ink: #181715;
+  --color-ink-muted: #5C5851;
+  --color-ink-faint: #969086;
+  --color-dusty-rose: #C59B98;
+  --color-dusty-rose-deep: #8C5C59;
+  --color-sepia: #7A634E;
+  --color-night: #11100F;
+  --color-night-soft: #1B1917;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  ::selection {
+    background-color: rgba(197, 155, 152, 0.35);
+    color: var(--color-ink);
+  }
+}
+
+/* Tactile Paper & Film Grain Overlays */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.042;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.film-grain-surface {
+  position: relative;
+}
+
+.film-grain-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+
+/* Organic Torn Paper Silhouettes */
+.torn-edge-bottom {
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 96%,
+    97% 97.8%, 94% 96.2%, 90% 98.4%, 86% 96.5%, 82% 98.1%,
+    78% 96.1%, 73% 98.6%, 69% 96.6%, 64% 98.2%, 60% 96%,
+    55% 98.5%, 51% 96.4%, 46% 98.8%, 42% 96.3%, 37% 98%,
+    33% 96.2%, 28% 98.5%, 24% 96.7%, 19% 98.3%, 14% 96.1%,
+    10% 98.2%, 6% 96.5%, 2% 98%, 0% 96.4%
+  );
+}
+
+.torn-edge-top {
+  clip-path: polygon(
+    0% 3.5%, 3% 1.8%, 7% 3.8%, 11% 1.4%, 15% 3.6%, 20% 1.9%,
+    25% 3.9%, 29% 1.6%, 34% 3.5%, 39% 1.5%, 44% 3.8%, 49% 1.7%,
+    54% 3.7%, 59% 1.4%, 64% 3.6%, 69% 1.8%, 74% 3.9%, 79% 1.5%,
+    84% 3.5%, 89% 1.7%, 94% 3.7%, 98% 1.9%, 100% 3.4%,
+    100% 100%, 0% 100%
+  );
+}
+
+.torn-card-edge {
+  clip-path: polygon(
+    0.5% 0.6%, 12% 0%, 28% 0.9%, 45% 0.1%, 63% 0.8%, 81% 0%, 99.3% 0.7%,
+    100% 16%, 99.2% 38%, 100% 62%, 99.4% 84%, 99.7% 99.2%,
+    83% 100%, 64% 99.1%, 47% 100%, 29% 99.2%, 11% 99.9%, 0.4% 99.1%,
+    0% 80%, 0.7% 58%, 0% 34%, 0.6% 15%
+  );
+}
+
+/* Ruled Archival Paper */
+.ruled-paper {
+  background-color: var(--color-paper-white);
+  background-image:
+    linear-gradient(to right, transparent 48px, rgba(197, 155, 152, 0.25) 48px, rgba(197, 155, 152, 0.25) 49px, transparent 49px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 35px,
+      rgba(24, 23, 21, 0.065) 35px,
+      rgba(24, 23, 21, 0.065) 36px
+    );
+}
+
+/* Polaroid & Paper Masking Tape */
+.polaroid-frame {
+  background: #FAF7F2;
+  padding: 0.85rem 0.85rem 2.6rem 0.85rem;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  box-shadow:
+    0 12px 30px -12px rgba(24, 23, 21, 0.16),
+    0 2px 6px -1px rgba(24, 23, 21, 0.06);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid-frame:hover {
+  box-shadow:
+    0 24px 44px -14px rgba(24, 23, 21, 0.22),
+    0 4px 12px -2px rgba(24, 23, 21, 0.08);
+}
+
+.masking-tape {
+  position: relative;
+}
+
+.masking-tape::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 78px;
+  height: 22px;
+  background: rgba(229, 217, 192, 0.78);
+  border-left: 1px dashed rgba(24, 23, 21, 0.12);
+  border-right: 1px dashed rgba(24, 23, 21, 0.12);
+  box-shadow: 0 2px 6px rgba(24, 23, 21, 0.08);
+  backdrop-filter: blur(1px);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Sticky Note */
+.sticky-note {
+  background: linear-gradient(155deg, #F6ECD4 0%, #EFE2C0 100%);
+  border: 1px solid rgba(122, 99, 78, 0.18);
+  box-shadow:
+    0 10px 22px -10px rgba(24, 23, 21, 0.18),
+    inset 0 -16px 24px -20px rgba(122, 99, 78, 0.22);
+}
+
+.sticky-note-rose {
+  background: linear-gradient(155deg, #F4E6E5 0%, #EBD7D5 100%);
+  border: 1px solid rgba(140, 92, 89, 0.18);
+  box-shadow:
+    0 10px 22px -10px rgba(24, 23, 21, 0.16),
+    inset 0 -16px 24px -20px rgba(140, 92, 89, 0.2);
+}
+
+/* Editorial Prose Typography */
+.prose-editorial {
+  font-family: var(--font-sans);
+  font-size: 1.075rem;
+  line-height: 1.85;
+  color: #2B2926;
+}
+
+.prose-editorial > p:first-of-type::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 4.3rem;
+  line-height: 0.78;
+  padding-right: 0.65rem;
+  padding-top: 0.35rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.prose-editorial p {
+  margin-bottom: 1.55rem;
+}
+
+.prose-editorial h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--color-ink);
+  margin-top: 3.1rem;
+  margin-bottom: 1.1rem;
+  scroll-margin-top: 6rem;
+}
+
+.prose-editorial h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--color-ink);
+  margin-top: 2.2rem;
+  margin-bottom: 0.8rem;
+  scroll-margin-top: 6rem;
+}
+
+.prose-editorial blockquote {
+  position: relative;
+  margin: 2.5rem 0;
+  padding: 1.65rem 1.85rem;
+  background-color: var(--color-paper-white);
+  border-left: 2px solid var(--color-dusty-rose-deep);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--color-ink);
+  box-shadow: 0 10px 26px -18px rgba(24, 23, 21, 0.25);
+}
+
+.prose-editorial blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin: 1.4rem 0 1.8rem 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-bottom: 0.55rem;
+  padding-left: 0.35rem;
+}
+
+.prose-editorial hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(24, 23, 21, 0.22), transparent);
+  margin: 2.75rem 0;
+}
+
+.prose-editorial img {
+  width: 100%;
+  border-radius: 2px;
+  margin: 2.25rem 0 0.75rem;
+  padding: 0.65rem;
+  background: #FAF7F2;
+  border: 1px solid rgba(24, 23, 21, 0.08);
+  box-shadow: 0 14px 32px -18px rgba(24, 23, 21, 0.28);
+}
+
+.prose-editorial em {
+  font-family: var(--font-display);
+  font-size: 1.13em;
+  letter-spacing: 0.01em;
+}
+
+/* Clip-path reveal starting state (animated via GSAP or CSS fallback) */
+.clip-reveal-frame {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-frame,
+  .clip-reveal-frame {
+    transition: none !important;
+  }
+}
